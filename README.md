@@ -2,7 +2,7 @@
 
 By Wendy Tan.
 
-**Faster, self-contained version: [fast-mesh-free-ink](https://github.com/jwendyr/fast-mesh-free-ink)** (added 30 December 2026). It runs this method with one command, with the borrowed code included. 90 crops took 1 min 48 s instead of 9 min 47 s on a Tesla T4, and 1 min 3 s instead of 2 min 42 s on an A10, with practically the same output (correlation 0.9999). The scores below were made with the original code.
+> **Added after the submission (30 December 2026): a fast CUDA version, in [`fast/`](fast).** Same method, one command, 5.4 times as fast on a Tesla T4. See [Fast CUDA version](#fast-cuda-version). The program, numbers and pictures that were submitted are unchanged; the repository as it was submitted is the branch [`as-submitted-2026-12-29`](https://github.com/jwendyr/steady-mesh-free-ink/tree/as-submitted-2026-12-29), commit 354d169.
 
 [Yupeng Tang's method](https://github.com/yupengtang/vesuvius-3d-ink) reads ink straight from the CT volume, without a mesh: it estimates the direction of the papyrus sheet in every crop, unrolls a stack of layers along it, and reads them with a 2D ink model. This is a small change to that method. It raised the score on PHerc1447, in a test run once. On three other scrolls it made no measurable difference, and both results are below. Nothing is trained, no mesh is used, and every scroll gets the same settings.
 
@@ -100,6 +100,28 @@ All other arguments and the output are those of his `ink3d_volume.py`.
 
 Checked from a fresh clone on real CT: one block of 128 x 128 x 128 voxels of PHerc1447 (z 13568, y 2688, x 2688) took 8 minutes on 4 CPU cores with `--device cpu` and agrees with the output scored above (correlation 0.99996, mean difference 0.3 of 255). The scores come from the same method run on a GPU in a notebook; this script itself has not been run on a GPU yet.
 
+## Fast CUDA version
+
+Added 30 December 2026. The folder [`fast/`](fast) holds the same method as a program of its own: the borrowed code is included, the ink reader is downloaded on the first run, and the mathematics is written for the GPU.
+
+```
+git clone https://github.com/jwendyr/steady-mesh-free-ink && cd steady-mesh-free-ink/fast
+pip install -r requirements.txt -c constraints.txt
+python ink3d.py PHerc1447 out.zarr --z 13000:14500
+```
+
+Whole program on 90 crops of PHerc1447, loading and reading the CT over the network included:
+
+| | Tesla T4 | A10 |
+|---|---|---|
+| the original mathematics (`--reference`) | 9 min 47 s | 2 min 42 s |
+| fast | 1 min 48 s | 1 min 3 s |
+| fast, every sheet read once (`--quick`, slightly different output) | 1 min 12 s | 44 s |
+
+These are times after a first run, which compiles and takes 2 min 23 s on the T4 and 1 min 39 s on the A10. The output of the fast version is practically the same: correlation 0.9999 with the original mathematics, largest difference 7 of 255. The scores on this page come from the original code. The labelled windows of PHerc1447 were scored with the fast version too and give the same 0.857; the other scrolls were not repeated.
+
+To check it on your own machine, run `python check.py cuda`, or run the program again with `--reference` and compare the two outputs. What was made faster, and all measurements, are in [fast/README.md](fast/README.md). The same program is also kept as a separate repository, [fast-mesh-free-ink](https://github.com/jwendyr/fast-mesh-free-ink).
+
 ## Credits
 
 - Yupeng Tang: the method and code this builds on (MIT)
@@ -114,4 +136,4 @@ Checked from a fresh clone on real CT: one block of 128 x 128 x 128 voxels of PH
 
 ## Licence
 
-The code is MIT. The figures are made from Vesuvius Challenge open data and show ink labels, those of PHerc1447 by YoussefMoNader; the figures are CC BY-NC 4.0.
+The code is MIT; the parts of others in `fast/` keep their own notices, and the umbilicus files there are CC BY-NC 4.0. The figures are made from Vesuvius Challenge open data and show ink labels, those of PHerc1447 by YoussefMoNader; the figures are CC BY-NC 4.0.
