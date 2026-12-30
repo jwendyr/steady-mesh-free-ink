@@ -85,6 +85,29 @@ This change was better on two scrolls (0.884 against 0.869 on PHerc0306B, 0.870 
 
 The remaining hand-stroke places of the same three scrolls (217 places, same protocol, points and scoring; as many as fit in one session) will be read once, in the first days of January 2027. Its main method is the trained sheet model alone, without smoothing or sharpening, not the change described here. This change, Yupeng Tang's method, TriGeoInk3D v3 and incrop-fast are scored on the same places. The result will be added here whatever it is. It is blind to the places, not to the scrolls.
 
+### Result, added 30 December 2026: the main method did not pass
+
+The test was run once on 30 December, earlier than planned because a GPU became available. It was fixed to stop after 8 hours of TriGeoInk3D, so 172 of the 217 places were finished (70, 34 and 68 on the three scrolls; 35,004 points).
+
+| Mean AUC over the three scrolls | | difference to Yupeng Tang | difference to TriGeoInk3D |
+|---|---|---|---|
+| larger variant (secondary) | 0.822 | +0.020 | +0.026 |
+| this change (secondary) | 0.814 | +0.012 (95% interval 0.003 to 0.021) | +0.019 (0.003 to 0.035) |
+| **sheet model alone (main method)** | 0.809 | +0.007 (-0.003 to 0.016) | +0.014 (-0.002 to 0.033) |
+| Yupeng Tang | 0.802 | | |
+| TriGeoInk3D v3 | 0.795 | | |
+| incrop-fast | 0.639 | | |
+
+| | PHerc0306B | PHerc0343 | PHerc0846B |
+|---|---|---|---|
+| this change | 0.756 | 0.823 | 0.862 |
+| Yupeng Tang | 0.752 | 0.814 | 0.840 |
+| TriGeoInk3D v3 | 0.747 | 0.822 | 0.817 |
+
+- The main method is better than incrop-fast only. Against Yupeng Tang's method and TriGeoInk3D the result is open.
+- The change described here is above both in this test, but it was not the main method, so this is a hint and not a proof. In the second test, on other places of the same scrolls, its difference to Yupeng Tang's method was +0.001.
+- Most of its gain comes from PHerc0846B. Without that scroll it is +0.007 (-0.005 to 0.019) over Yupeng Tang's method and +0.005 (-0.014 to 0.025) over TriGeoInk3D. Many of the hand strokes on PHerc0846B were probably drawn over the map of another ink model, so that scroll is the weakest evidence.
+
 ## Use
 
 ```
