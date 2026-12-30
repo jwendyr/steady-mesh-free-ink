@@ -2,6 +2,8 @@
 
 By Wendy Tan.
 
+**Faster, self-contained version: [fast-mesh-free-ink](https://github.com/jwendyr/fast-mesh-free-ink)** (added 30 December 2026). It runs this method with one command, with the borrowed code included. 90 crops took 1 min 48 s instead of 9 min 47 s on a Tesla T4, and 1 min 3 s instead of 2 min 42 s on an A10, with practically the same output (correlation 0.9999). The scores below were made with the original code.
+
 [Yupeng Tang's method](https://github.com/yupengtang/vesuvius-3d-ink) reads ink straight from the CT volume, without a mesh: it estimates the direction of the papyrus sheet in every crop, unrolls a stack of layers along it, and reads them with a 2D ink model. This is a small change to that method. It raised the score on PHerc1447, in a test run once. On three other scrolls it made no measurable difference, and both results are below. Nothing is trained, no mesh is used, and every scroll gets the same settings.
 
 ![PHerc0841: Yupeng Tang's released method, this change, public ink labels](figures/PHerc0841_all_tiles.png)
@@ -55,6 +57,20 @@ More: [w058, second window](figures/PHerc1447_w058_1.png), [w060, second window]
 | incrop-fast | 0.773 | | |
 
 This change was better on two scrolls (0.884 against 0.869 on PHerc0306B, 0.870 against 0.849 on PHerc0846B) and worse on PHerc0343 (0.831 against 0.865). The hand strokes were drawn by people who were looking at the output of other ink models. One further crop was dropped for all methods because TriGeoInk3D failed on it.
+
+**Added 30 December 2026: incrop-3d-ink's own test strip on PHerc1447.** Winding w058, 368,952 labelled pixels, scored as that project does it: the highest value within 4 voxels of the surface, all pixels together.
+
+| Method | AUC | Source |
+|---|---|---|
+| this change | 0.855 | this work |
+| Yupeng Tang | 0.837 | his method, run here |
+| incrop-fast with sharpening (Xtardy) | 0.820 | its README |
+| incrop-fast without sharpening | 0.811 | its README |
+
+- The difference to Yupeng Tang's method is +0.017 (95% interval 0.008 to 0.030, blocks of 576 pixels, about one letter). There are only 10 such blocks, so it is rough.
+- We do not have the output of the incrop versions on these pixels, so those differences have no interval. Our own score is uncertain by 0.785 to 0.913, which includes both of theirs: this is a higher score, not a proven win.
+- The strip lies on PHerc1447 and overlaps the first test above, so it adds nothing about other scrolls. There the second test still stands: no gain.
+- This change uses Xtardy's sharpening filter, so part of the credit is theirs.
 
 ## What to know before relying on it
 
